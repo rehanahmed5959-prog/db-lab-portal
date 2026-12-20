@@ -23,6 +23,8 @@ looking at the screen in a browser, as stated.
 
 ## Sections
 - ✅ Dashboard, Learn, Lesson checks completing lessons, SQL Lab, Playground ER diagrams, Practice, Exam (start → submit → results), Reference search, language and theme switch, progress after reload, mobile layout (UI test, 19/19)
+- ✅ Exam "Database schema" panel on every question: tables to use, columns, types, PK/FK, NOT NULL/UNIQUE/CHECK, ON DELETE, foreign-key relationships, tables to be created, other tables on request; collapsible; English and Roman Urdu; phone layout (`npm run test:exam-schema`: a random 14-question exam plus a fixed set covering SELECT, GROUP BY, JOINs, subqueries, CREATE TABLE and multiple choice, compared column by column with the real exam database)
+- ✅ Every question's table list exists in its database and covers every table its model answer uses (`npm run validate`)
 - 🟡 Exam timer auto-submit at zero: implemented, not waited out in a test
 - 🟡 Saved queries, Format, Copy, Run selection, mark-for-review, Revision page: implemented, checked by eye, not covered by the automated test
 - ⛔ Concurrent transactions / locking cannot be demonstrated (single in-browser session); explained with a timeline instead

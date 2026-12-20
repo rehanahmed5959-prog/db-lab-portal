@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "validate": "tsx scripts/validate.ts",
     "test:ui": "node scripts/ui-test.mjs",
-    "deploy": "npm run build && npx wrangler pages deploy dist --project-name db-lab-portal"
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name db-lab-portal",
+    "test:exam-schema": "tsx scripts/exam-schema-test.mts"
   },
   "dependencies": {
     "@codemirror/lang-sql": "^6.10.0",

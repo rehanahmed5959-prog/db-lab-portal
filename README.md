@@ -44,7 +44,8 @@ npx vite preview --port 4173   # then, in a second terminal:
 ```
 
 ```bash
-npm run test:ui        # browser smoke test (Playwright + Chromium must be available)
+npm run test:ui
+npm run test:exam-schema   # exam schema panel acceptance test (needs the preview server too)        # browser smoke test (Playwright + Chromium must be available)
 ```
 
 ## Deploy to Cloudflare Pages (free)

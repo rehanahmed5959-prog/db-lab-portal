@@ -3,7 +3,8 @@
 // Usage: npx tsx scripts/validate.ts [--verbose]
 import { ALL_EXERCISES, EXAM_ONLY, MODULES } from '../src/data/modules'
 import { grade, expectedOutput } from '../src/lib/grader'
-import { freshDb, runScript } from '../src/lib/db'
+import { freshDb, runScript, introspect } from '../src/lib/db'
+import { relevantTables, createdObjects } from '../src/lib/questionTables'
 import { REFERENCE } from '../src/data/reference'
 import type { Exercise } from '../src/data/types'
 
@@ -132,7 +133,33 @@ async function checkReference() {
   }
 }
 
+async function checkQuestionTables() {
+  // Every question must show at least one real table, and those tables must cover every existing table its
+  // model answer (or the query shown) uses, so the schema panel never hides a table the student needs.
+  console.log('\n=== tables shown with each question ===')
+  const all = [...EXAM_ONLY, ...ALL_EXERCISES]
+  const names: Record<string, string[]> = {}
+  for (const ds of new Set(all.map((e) => e.dataset))) {
+    const db = await freshDb(ds)
+    names[ds] = (await introspect(db)).map((t) => t.name)
+    await db.close()
+  }
+  let n = 0
+  for (const ex of all) {
+    const existing = names[ex.dataset]
+    for (const t of ex.tables ?? []) if (!existing.includes(t)) bad(`${ex.id}: lists table "${t}" that is not in ${ex.dataset}`)
+    const shown = relevantTables(ex, existing)
+    if (!shown.length && !createdObjects(ex).length) bad(`${ex.id}: no table shown`)
+    const text = `${ex.starter ?? ''}\n${ex.solution}`.toLowerCase()
+    for (const t of existing) if (new RegExp(`\\b${t}\\b`).test(text) && !shown.includes(t)) bad(`${ex.id}: uses ${t} but does not show it`)
+    if (createdObjects(ex).some((c) => existing.includes(c.name))) bad(`${ex.id}: "will create" names an existing table`)
+    n++
+  }
+  console.log(`  checked ${n} questions`)
+}
+
 await checkExercises()
+await checkQuestionTables()
 await checkLessons()
 await checkReference()
 console.log(`\n${problems} problem(s) found`)

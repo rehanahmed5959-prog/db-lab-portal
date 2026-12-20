@@ -14,6 +14,7 @@ import Results from '../components/Results'
 import { Tx } from '../components/Prose'
 import { ExMeta } from '../components/ExerciseRunner'
 import { SqlBlock } from '../components/LessonBlocks'
+import QuestionSchema from '../components/QuestionSchema'
 
 const POOL = [...EXAM_ONLY, ...ALL_EXERCISES]
 const byId = (id: string) => POOL.find((e) => e.id === id)!
@@ -91,6 +92,7 @@ export default function Exam() {
   const [grading, setGrading] = useState<number | null>(null)
   const [outcomes, setOutcomes] = useState<Outcome[] | null>(null)
   const submittingRef = useRef(false)
+  const [schemaOpen, setSchemaOpen] = useState(true)
 
   useEffect(() => {
     if (state && !state.done) localStorage.setItem(KEY, JSON.stringify(state))
@@ -396,11 +398,7 @@ export default function Exam() {
           <ExMeta ex={ex!} />
           <h2 className="text-lg font-semibold">{tr(ex!.title)}</h2>
           <Tx v={ex!.prompt} />
-          {ex!.tables && (
-            <div className="text-xs text-stone-500">
-              {t('tables')}: {ex!.tables.join(', ')}
-            </div>
-          )}
+          <QuestionSchema ex={ex!} open={schemaOpen} onToggle={() => setSchemaOpen((o) => !o)} />
           {isMcq ? (
             <>
               {ex!.starter && <SqlBlock sql={ex!.starter} />}
