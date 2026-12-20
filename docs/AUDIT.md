@@ -1,6 +1,6 @@
 # Dependency and cost audit
 
-Date: 2026-12-20. Result: **running this portal costs nothing**, assuming it is deployed as a static site on the
+Date: 2026-12-20. Budget: **PKR 0, a hard requirement**. Result: **running this portal costs nothing**, assuming it is deployed as a static site on the
 Cloudflare Pages Free plan as described below. Nothing in it calls a paid API or service.
 
 ## 1. What runs where
@@ -18,10 +18,12 @@ external database.
 
 ## 2. Cloudflare Pages Free plan limits checked against this build
 
-Source: Cloudflare’s own documentation, read from its public repository
-(`cloudflare/cloudflare-docs` → `src/content/docs/pages/platform/limits.mdx` and
-`pages/functions/pricing.mdx`) on 2026-12-20, because developers.cloudflare.com was not reachable from the build
-machine. Re-check https://developers.cloudflare.com/pages/platform/limits/ before deploying.
+Sources, checked 2026-12-20 through Cloudflare's own documentation search:
+https://developers.cloudflare.com/pages/platform/limits/ ,
+https://developers.cloudflare.com/pages/functions/pricing/ ,
+https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/ ,
+https://developers.cloudflare.com/workers/platform/limits/ ,
+https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/
 
 | Limit (Free plan) | Cloudflare’s figure | This build |
 |---|---|---|
@@ -32,6 +34,14 @@ machine. Re-check https://developers.cloudflare.com/pages/platform/limits/ befor
 | `_headers` rules | 100 | 1 |
 | `_redirects` rules | 2,100 | 1 |
 | Custom domains per project | 100 | 0 needed (`*.pages.dev` is free) |
+
+If Cloudflare's dashboard creates the site as a **Worker with static assets** instead of a Pages project, the
+result is the same: "Requests to static assets are free and unlimited", storing assets costs nothing, the Free plan
+allows 20,000 files of up to 25 MiB, and Workers Builds gives 3,000 build minutes a month on the Free plan. This
+project has no Worker script and no Functions, so the 100,000 requests/day Worker limit never applies.
+
+On the Free plan, hitting a limit makes requests or builds fail; it does not bill you. Charges such as
+"+$0.005 per build minute" apply only to the paid plans.
 
 **What could create a cost:** only actions outside this project, e.g. buying a custom domain, upgrading the
 Cloudflare plan, or adding Pages Functions / Workers that exceed the free daily request quota. None are needed.
@@ -57,7 +67,26 @@ vite 8, @vitejs/plugin-react, tailwindcss 4 + @tailwindcss/vite, typescript, tsx
 Playwright (used by `scripts/ui-test.mjs`) is not a project dependency; it was used from the test machine.
 `wrangler` is run with `npx` only when deploying; it needs a free Cloudflare account.
 
-## 5. Notes
+## 5. Zero-budget checklist
+
+| Question | Answer for this project |
+|---|---|
+| Paid API, metered AI API (OpenAI, Anthropic, …)? | None. Lessons, feedback and error explanations are bundled text and deterministic rules; no API key exists or is needed |
+| Paid database or SQL execution server? | None. PostgreSQL runs in the student's browser (PGlite) |
+| Paid authentication? | None. There are no accounts; progress stays in the browser |
+| Paid hosting, domain, templates or UI kits? | None. Free `*.pages.dev` address; UI written for this project; MIT/ISC/OFL libraries only |
+| Credit card, trial that turns paid, usage-based billing? | None needed. Static assets are free and unlimited on the Free plan; limits make requests fail rather than bill |
+| Dependency that can add a cost later? | None. All dependencies are open-source packages installed from npm; nothing calls a network service |
+
+**Local persistence:** the portal saves progress, drafts and settings in `localStorage` (a few kB). It is free
+and works offline, like IndexedDB; it was chosen because the data is small. Switching to IndexedDB is possible but not
+needed for cost.
+
+**Not checked here:** whether Cloudflare asks for a card when signing up. Its documentation does not state it, and
+this audit could not read account billing settings. If any Cloudflare screen asks for payment details, stop: the
+Free plan does not need them for this site.
+
+## 6. Notes
 
 - The build prints warnings that PGlite uses direct `eval`; this is inside the upstream library and does not affect
   cost or function.
